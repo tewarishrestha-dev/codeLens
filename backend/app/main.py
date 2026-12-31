@@ -4,7 +4,7 @@ from fastapi import FastAPI, UploadFile, File, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from backend.app.models.github import GitHubRequest
 from backend.app.models.repository import Repository
-from backend.app.services.github_service import clone_repository
+from backend.app.services.github_service import clone_repository, RepositoryError
 from backend.app.services.repository_scanner import scan_repository
 from backend.app.services.zip_service import extract_zip
 from backend.app.services.file_reader import read_file
@@ -109,9 +109,26 @@ def _extract_llm_options(request: Request) -> dict:
 
 @app.post("/analyze/github")
 def analyze_github(request: GitHubRequest):
-    repo_path, repo_name = clone_repository(request.url)
+    try:
+        repo_path, repo_name = clone_repository(request.url)
+    except RepositoryError as e:
+        raise HTTPException(status_code=e.status_code, detail=str(e))
 
-    analysis = analyze_repository(repo_path)
+    try:
+        analysis = analyze_repository(repo_path)
+    except Exception as e:
+        print("ANALYSIS ERROR:", repr(e))
+        raise HTTPException(
+            status_code=422,
+            detail="The repository downloaded, but its code could not be analysed."
+        )
+
+    if not analysis["code_analysis"]:
+        raise HTTPException(
+            status_code=422,
+            detail="No Python or JavaScript/TypeScript files found. CodeLens supports only these for now."
+        )
+
     analysis["tree"]["name"] = repo_name
 
     repository_id = save_repository(
