@@ -148,7 +148,6 @@ def analyze_github(request: GitHubRequest):
         "tree": analysis["tree"],
         "code_analysis": analysis["code_analysis"],
         "dependencies": analysis["dependencies"],
-        "call_graph": analysis["call_graph"],
         "entry_points": analysis["entry_points"],
         "architecture": analysis["architecture"],
         "directories": analysis["architecture"]["directories"],
@@ -187,7 +186,6 @@ def analyze_zip(file: UploadFile = File(...)):
         "tree": analysis["tree"],
         "code_analysis": analysis["code_analysis"],
         "dependencies": analysis["dependencies"],
-        "call_graph": analysis["call_graph"],
         "entry_points": analysis["entry_points"],
         "architecture": analysis["architecture"],
         "directories": analysis["architecture"]["directories"],
@@ -245,7 +243,6 @@ def get_repository_info(repository_id: str):
         "tree": repository["tree"],
         "code_analysis": repository["code_analysis"],
         "dependencies": repository["dependencies"],
-        "call_graph": repository["call_graph"],
         "entry_points": repository["entry_points"],
         "architecture": repository["architecture"],
     }
@@ -262,12 +259,17 @@ def get_dependencies(repository_id: str):
 
 
 @app.get("/repository/{repository_id}/call-graph")
-def get_call_graph(repository_id: str):
+def get_call_graph(repository_id: str, file_path: str | None = None):
     repository = load_repository_or_404(repository_id)
+    call_graph = repository["call_graph"]
+
+    # The full graph can exceed 100 MB, so the UI asks for one file at a time.
+    if file_path is not None:
+        call_graph = {file_path: call_graph.get(file_path, {})}
 
     return {
         "repository_id": repository_id,
-        "call_graph": repository["call_graph"]
+        "call_graph": call_graph
     }
 
 

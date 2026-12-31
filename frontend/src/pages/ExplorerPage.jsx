@@ -31,6 +31,7 @@ export function ExplorerPage({ result, aiStatus, openRequest, onOpenRequestConsu
   const [selectedFile, setSelectedFile] = useState(null);
   const [fileContent, setFileContent] = useState("");
   const [fileAnalysis, setFileAnalysis] = useState(null);
+  const [fileCalls, setFileCalls] = useState({ key: null, calls: {} });
   // Execution flow steps + explicit status so Graph Studio can show
   // loading / empty / error instead of a blank or broken canvas.
   const [flowState, setFlowState] = useState({
@@ -105,6 +106,28 @@ ${Object.entries(result.architecture?.directories || {})
   // (App keys ExplorerPage by activeId).
   // `idle` is treated as loading while entry points exist; empty/error
   // are set only in async callbacks (allowed by the lint rule).
+  const callsKey = selectedFile ? `${result?.repository_id}:${selectedFile}` : null;
+
+  // Load calls for the open file only.
+  useEffect(() => {
+    if (!callsKey) return undefined;
+
+    let cancelled = false;
+    fetchJson(
+      `${API_URL}/repository/${result.repository_id}/call-graph?file_path=${encodeURIComponent(selectedFile)}`
+    )
+      .then((data) => {
+        if (!cancelled) setFileCalls({ key: callsKey, calls: data.call_graph[selectedFile] || {} });
+      })
+      .catch(() => {
+        if (!cancelled) setFileCalls({ key: callsKey, calls: {} });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [callsKey, result?.repository_id, selectedFile]);
+
   useEffect(() => {
     if (!result?.entry_points?.length) {
       return undefined;
@@ -771,7 +794,7 @@ ${Object.entries(result.architecture?.directories || {})
                   <h4>Calls</h4>
                   {selectedFile && (
                     <ul>
-                      {Object.entries(result.call_graph[selectedFile] || {}).map(
+                      {Object.entries(fileCalls.key === callsKey ? fileCalls.calls : {}).map(
                         ([functionName, calls]) =>
                           calls.map((call, index) => (
                             <li
