@@ -1,9 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { HomePage } from "./pages/HomePage";
-import { RepositoriesPage } from "./pages/RepositoriesPage";
-import { ExplorerPage } from "./pages/ExplorerPage";
-import { AskPage } from "./pages/AskPage";
-import { SettingsPage } from "./pages/SettingsPage";
 import { AiCompanion } from "./components/AiCompanion";
 import { Atmosphere } from "./components/Atmosphere";
 import { LandingPage } from "./components/LandingPage";
@@ -12,6 +8,20 @@ import { GlowingCursor } from "./components/GlowingCursor";
 import { addPaths, computeStats } from "./repoUtils";
 import { API_URL, fetchJson } from "./api";
 import "./App.css";
+
+// Heavy pages are downloaded only when first opened.
+const RepositoriesPage = lazy(() =>
+  import("./pages/RepositoriesPage").then((m) => ({ default: m.RepositoriesPage }))
+);
+const ExplorerPage = lazy(() =>
+  import("./pages/ExplorerPage").then((m) => ({ default: m.ExplorerPage }))
+);
+const AskPage = lazy(() =>
+  import("./pages/AskPage").then((m) => ({ default: m.AskPage }))
+);
+const SettingsPage = lazy(() =>
+  import("./pages/SettingsPage").then((m) => ({ default: m.SettingsPage }))
+);
 
 const PAGES = [
   { id: "home", label: "Command Center" },
@@ -331,7 +341,6 @@ function App() {
 
   return (
     <div className="app-shell">
-      <GlowingCursor />
       <Atmosphere />
       <aside className="sidebar">
         <div className="sidebar-brand">
@@ -407,14 +416,19 @@ function App() {
         </div>
       </aside>
 
-      <main className="app-content">{renderPage()}</main>
+      <main className="app-content">
+        <Suspense fallback={<p style={{ padding: 24 }}>Loading…</p>}>{renderPage()}</Suspense>
+      </main>
 
-      <AiCompanion
-        status={ai.status}
-        message={ai.message}
-        eventKey={ai.eventKey}
-        onActivate={activateCompanion}
-      />
+      {/* Hidden in the explorer so it never covers code or file lists. */}
+      {page !== "explorer" && (
+        <AiCompanion
+          status={ai.status}
+          message={ai.message}
+          eventKey={ai.eventKey}
+          onActivate={activateCompanion}
+        />
+      )}
     </div>
   );
 }
