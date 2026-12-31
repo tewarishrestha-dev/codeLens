@@ -280,7 +280,13 @@ class RepositoryApiTest(unittest.TestCase):
         body = response.json()
         self.assertEqual(body["repository_id"], repository_id)
         self.assertEqual(body["name"], "demo")
-        self.assertEqual(set(body["code_analysis"]), {"main.py"})
+        self.assertEqual(set(body["architecture"]["files"]), {"main.py"})
+        # File details are served one file at a time.
+        detail = self.client.get(
+            f"/repository/{repository_id}/file-analysis",
+            params={"file_path": "main.py"},
+        ).json()
+        self.assertIn("functions", detail["analysis"])
 
     def test_repository_endpoint_410_when_files_missing(self):
         repository_id = self._seed_via_store()
@@ -344,7 +350,7 @@ class RepositoryApiTest(unittest.TestCase):
         # And the workspace is fully usable through the repository endpoint.
         info = self.client.get(f"/repository/{repository_id}")
         self.assertEqual(info.status_code, 200)
-        self.assertIn("main.py", info.json()["code_analysis"])
+        self.assertIn("main.py", info.json()["architecture"]["files"])
 
         # Clean up the extracted copy under the default data dir.
         listed = self.client.get("/repositories").json()["repositories"]

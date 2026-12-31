@@ -146,7 +146,6 @@ def analyze_github(request: GitHubRequest):
         "repository_id": repository_id,
         "name": repo_name,
         "tree": analysis["tree"],
-        "code_analysis": analysis["code_analysis"],
         "dependencies": analysis["dependencies"],
         "entry_points": analysis["entry_points"],
         "architecture": analysis["architecture"],
@@ -184,7 +183,6 @@ def analyze_zip(file: UploadFile = File(...)):
         "repository_id": repository_id,
         "name": repo_name,
         "tree": analysis["tree"],
-        "code_analysis": analysis["code_analysis"],
         "dependencies": analysis["dependencies"],
         "entry_points": analysis["entry_points"],
         "architecture": analysis["architecture"],
@@ -241,7 +239,6 @@ def get_repository_info(repository_id: str):
         "name": repository["name"],
         "path": repository["path"],
         "tree": repository["tree"],
-        "code_analysis": repository["code_analysis"],
         "dependencies": repository["dependencies"],
         "entry_points": repository["entry_points"],
         "architecture": repository["architecture"],
@@ -255,6 +252,17 @@ def get_dependencies(repository_id: str):
     return {
         "repository_id": repository_id,
         "dependencies": repository["dependencies"]
+    }
+
+
+@app.get("/repository/{repository_id}/file-analysis")
+def get_file_analysis(repository_id: str, file_path: str):
+    repository = load_repository_or_404(repository_id)
+
+    # null for files that are not analysed (README, config and so on)
+    return {
+        "repository_id": repository_id,
+        "analysis": repository["code_analysis"].get(file_path)
     }
 
 

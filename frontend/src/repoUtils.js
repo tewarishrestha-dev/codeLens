@@ -48,17 +48,9 @@ export function getLanguage(filePath) {
 }
 
 export function computeStats(data) {
-  const files = Object.keys(data.code_analysis || {});
-
-  const functionCount = files.reduce(
-    (total, file) => total + (data.code_analysis[file].functions?.length || 0),
-    0
-  );
-
-  const classCount = files.reduce(
-    (total, file) => total + (data.code_analysis[file].classes?.length || 0),
-    0
-  );
+  const files = data.architecture?.files || [];
+  const functionCount = data.architecture?.function_count || 0;
+  const classCount = data.architecture?.class_count || 0;
 
   const forwardDeps = data.dependencies?.forward || {};
   const dependencyCount = Object.values(forwardDeps).reduce(

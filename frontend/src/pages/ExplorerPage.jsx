@@ -165,6 +165,13 @@ ${Object.entries(result.architecture?.directories || {})
     };
   }, [result]);
 
+  async function fetchFileAnalysis(relativePath) {
+    const data = await fetchJson(
+      `${API_URL}/repository/${result.repository_id}/file-analysis?file_path=${encodeURIComponent(relativePath)}`
+    );
+    return data.analysis;
+  }
+
   async function openFile(filePath, line = null) {
     try {
       const relativePath = stripRepoPrefix(toPosix(filePath));
@@ -177,7 +184,7 @@ ${Object.entries(result.architecture?.directories || {})
       setFileContent(data.content);
       setTargetLine(line);
       setHighlightLine(line);
-      setFileAnalysis(result.code_analysis[relativePath]);
+      setFileAnalysis(await fetchFileAnalysis(relativePath));
       setViewerOpen(true);
       setError("");
     } catch (err) {
@@ -199,12 +206,13 @@ ${Object.entries(result.architecture?.directories || {})
     fetchJson(
       `${API_URL}/file?repository_id=${result.repository_id}&file_path=${encodeURIComponent(relativePath)}`
     )
-      .then((data) => {
+      .then(async (data) => {
+        const analysis = await fetchFileAnalysis(relativePath);
         setSelectedFile(relativePath);
         setFileContent(data.content);
         setTargetLine(line);
         setHighlightLine(line);
-        setFileAnalysis(result.code_analysis[relativePath]);
+        setFileAnalysis(analysis);
         setViewerOpen(true);
         setError("");
         aiStatus(
