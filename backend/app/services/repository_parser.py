@@ -20,8 +20,16 @@ def parse_repository(repo_path: Path):
         relative_path = file_path.relative_to(repo_path).as_posix()
 
         if suffix == ".py":
-            results[relative_path] = parse_python_file(file_path)
+            parser = parse_python_file
         elif suffix in JS_EXTENSIONS:
-            results[relative_path] = parse_js_file(file_path)
+            parser = parse_js_file
+        else:
+            continue
+
+        try:
+            results[relative_path] = parser(file_path)
+        except (SyntaxError, ValueError, RecursionError, OSError) as error:
+            # One unreadable file must not fail the whole repository.
+            print(f"Skipped {relative_path}: {type(error).__name__}")
 
     return results
