@@ -3905,3 +3905,22 @@ pre {
 .explorer-page .architecture-toggle h3 { margin: 0; padding: 0; border: 0; line-height: 1.4; }
 .explorer-page .code-search { margin: 0; padding-top: 8px; padding-bottom: 8px; }
 .explorer-page .code-search-bar { margin: 0; padding-top: 0; padding-bottom: 0; }
+
+/* Home: one clear starting point */
+.home-start { max-width: 680px; margin: 48px auto 32px; display: flex; flex-direction: column; gap: 14px; text-align: center; }
+.home-start h2 { font-size: 34px; margin: 0; }
+.home-start p { margin: 0; color: var(--paper-faint); }
+.home-link-form { display: flex; gap: 10px; margin-top: 10px; }
+.home-link-form input { flex: 1; min-width: 0; padding: 14px 16px; font-size: 15px; background: var(--ink-2); color: var(--paper); border: 1px solid var(--line); border-radius: 10px; }
+.home-link-form input:focus { outline: 2px solid var(--focus-ring); }
+.home-progress { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--paper-faint); }
+.home-progress-bar { height: 3px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--signal-3), transparent) 0 0 / 40% 100% no-repeat var(--line); animation: home-slide 1.2s linear infinite; }
+@keyframes home-slide { from { background-position: -60% 0; } to { background-position: 160% 0; } }
+.home-error { padding: 10px 14px; border: 1px solid #b4533f; border-radius: 8px; color: #e5806b; font-size: 14px; text-align: left; }
+.home-examples { display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--paper-faint); }
+.home-examples button { padding: 5px 12px; font-size: 12px; min-height: 0; background: none; color: var(--paper); border: 1px solid var(--line); border-radius: 999px; box-shadow: none; text-transform: none; letter-spacing: normal; }
+.home-zip { padding: 14px; border: 1px dashed var(--line); border-radius: 10px; font-size: 13px; color: var(--paper-faint); display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; }
+.home-zip.drag-active { border-color: var(--signal-3); }
+.home-zip label { cursor: pointer; }
+.home-zip input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.home-zip:focus-within { outline: 2px solid var(--focus-ring); }

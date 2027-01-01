@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { computeStats } from "../repoUtils";
 import { API_URL, fetchJson } from "../api";
 
@@ -6,6 +6,14 @@ const DEMO_REPOS = [
   { name: "Pallets / Click", url: "https://github.com/pallets/click", badge: "Python" },
   { name: "Express / Router", url: "https://github.com/pillarjs/router", badge: "JavaScript" },
 ];
+
+// Turn "404 Not Found: Repository not found." into just the readable part.
+function readableError(err) {
+  if (err instanceof TypeError) {
+    return "Cannot reach the CodeLens server. Check that the backend is running.";
+  }
+  return err.message.replace(/^\d{3} [^:]*: /, "");
+}
 
 // Command Center: analyze a repo (zip, GitHub, or Demo), then jump into the
 // workspace. Recent persisted projects are listed for quick reopening.
@@ -16,6 +24,17 @@ export function HomePage({ onAnalyzed, onNavigate, aiStatus, repoList, onOpenRep
   const [loadingStep, setLoadingStep] = useState("");
   const [error, setError] = useState("");
   const [isDragging, setIsDragging] = useState(false);
+  const [seconds, setSeconds] = useState(0);
+
+  useEffect(() => {
+    if (!loading) return undefined;
+    const started = Date.now();
+    const timer = setInterval(() => setSeconds(Math.floor((Date.now() - started) / 1000)), 500);
+    return () => {
+      clearInterval(timer);
+      setSeconds(0);
+    };
+  }, [loading]);
 
   async function analyzeZip() {
     if (!file) return;
@@ -38,7 +57,7 @@ export function HomePage({ onAnalyzed, onNavigate, aiStatus, repoList, onOpenRep
       aiStatus("success", `${data.name} mapped!`);
       onNavigate("explorer");
     } catch (err) {
-      setError(err.message);
+      setError(readableError(err));
       aiStatus("error", "Analysis failed.");
     } finally {
       setLoading(false);
@@ -51,7 +70,7 @@ export function HomePage({ onAnalyzed, onNavigate, aiStatus, repoList, onOpenRep
     if (!urlToUse) return;
 
     setLoading(true);
-    setLoadingStep("Cloning repository and analyzing code graph…");
+    setLoadingStep("Downloading and analysing the repository…");
     setError("");
     aiStatus("loading", `Analyzing ${urlToUse}…`);
 
@@ -66,7 +85,7 @@ export function HomePage({ onAnalyzed, onNavigate, aiStatus, repoList, onOpenRep
       aiStatus("success", `${data.name} mapped!`);
       onNavigate("explorer");
     } catch (err) {
-      setError(err.message);
+      setError(readableError(err));
       aiStatus("error", "Analysis failed.");
     } finally {
       setLoading(false);
@@ -89,140 +108,79 @@ export function HomePage({ onAnalyzed, onNavigate, aiStatus, repoList, onOpenRep
 
   return (
     <div className="page home-page">
-      <div className="home-hero">
-        <p className="hero-kicker">
-          <span className="kicker-index">01</span> Command Center — codebase intelligence
-        </p>
-        <h2 className="home-title">Take the code apart.</h2>
-        <p className="home-subtitle">
-          Point CodeLens at a repository. It maps the architecture, indexes
-          functions and classes across Python and JavaScript/TypeScript, and lets you interrogate the code with an
-          evidence-grounded AI.
-        </p>
-      </div>
+      <div className="home-start">
+        <h2>Understand any codebase.</h2>
+        <p>Paste a public GitHub link to explore its files, functions and dependencies.</p>
 
-      <div className="home-cards">
+        <form
+          className="home-link-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            analyzeGithub();
+          }}
+        >
+          <input
+            type="text"
+            aria-label="GitHub repository link"
+            placeholder="https://github.com/owner/repo"
+            value={githubUrl}
+            onChange={(e) => setGithubUrl(e.target.value)}
+            disabled={loading}
+            autoFocus
+          />
+          <button type="submit" disabled={loading || !githubUrl}>
+            {loading ? "Working…" : "Analyze"}
+          </button>
+        </form>
+
+        {loading && (
+          <div className="home-progress" role="status">
+            <div className="home-progress-bar" />
+            <span>{loadingStep} {seconds}s</span>
+            {seconds >= 10 && <span>Large repositories can take a minute or more.</span>}
+          </div>
+        )}
+        {error && <div className="home-error" role="alert">{error}</div>}
+
+        <div className="home-examples">
+          <span>Try:</span>
+          {DEMO_REPOS.map((demo) => (
+            <button
+              key={demo.name}
+              type="button"
+              disabled={loading}
+              onClick={() => {
+                setGithubUrl(demo.url);
+                analyzeGithub(demo.url);
+              }}
+            >
+              {demo.name}
+            </button>
+          ))}
+        </div>
+
         <div
-          className={`home-card ${isDragging ? "drag-active" : ""}`}
+          className={`home-zip${isDragging ? " drag-active" : ""}`}
           onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
           onDragLeave={() => setIsDragging(false)}
           onDrop={handleDrop}
         >
-          <p className="entry-label">A — Upload</p>
-          <h3>ZIP Archive</h3>
-          <p>Drop a <code>.zip</code> of any project or browse your local filesystem.</p>
+          <label htmlFor="zip-upload">
+            {file ? file.name : "Or drop a .zip here, or click to choose one"}
+          </label>
           <input
             type="file"
             accept=".zip"
             id="zip-upload"
             onChange={(e) => setFile(e.target.files[0])}
           />
-          <button onClick={analyzeZip} disabled={loading || !file}>
-            {loading ? "Analyzing…" : "Analyze ZIP"}
-          </button>
-          {file && <span className="home-file-name">{file.name}</span>}
-        </div>
-
-        <div className="home-card">
-          <p className="entry-label">B — Remote</p>
-          <h3>GitHub URL</h3>
-          <p>Paste a public repository URL to fetch and map the codebase.</p>
-          <input
-            type="text"
-            placeholder="https://github.com/user/repo"
-            value={githubUrl}
-            onChange={(e) => setGithubUrl(e.target.value)}
-            disabled={loading}
-          />
-          <button onClick={() => analyzeGithub()} disabled={loading || !githubUrl}>
-            {loading ? "Cloning…" : "Analyze GitHub"}
-          </button>
-        </div>
-
-        <div className="home-card demo-card">
-          <p className="entry-label">C — Quick Demo</p>
-          <h3>Try Sample Repos</h3>
-          <p>Instant 1-click exploration without needing to upload files.</p>
-          <div className="demo-buttons">
-            {DEMO_REPOS.map((demo) => (
-              <button
-                key={demo.name}
-                className="demo-button"
-                onClick={() => {
-                  setGithubUrl(demo.url);
-                  analyzeGithub(demo.url);
-                }}
-                disabled={loading}
-              >
-                <span>{demo.name}</span>
-                <span className="demo-badge">{demo.badge}</span>
-              </button>
-            ))}
-          </div>
+          {file && (
+            <button type="button" onClick={analyzeZip} disabled={loading}>
+              Analyze ZIP
+            </button>
+          )}
         </div>
       </div>
-
-      {/* Full-Width Workspace Intelligence & Engine Status Panel */}
-      <div className="home-intelligence-grid">
-        <div className="intel-card glass-panel">
-          <div className="intel-header">
-            <span className="intel-dot" />
-            <h4>AST INGESTION ENGINE</h4>
-          </div>
-          <div className="intel-metric">v2.0 ACTIVE</div>
-          <p className="intel-desc">
-            Direct Python AST + JavaScript/TypeScript tokenizer parsing functions, classes, calls &amp; dependencies without third-party CLI requirements.
-          </p>
-          <div className="intel-tags">
-            <span className="intel-tag">.py</span>
-            <span className="intel-tag">.js</span>
-            <span className="intel-tag">.jsx</span>
-            <span className="intel-tag">.ts</span>
-            <span className="intel-tag">.tsx</span>
-          </div>
-        </div>
-
-        <div className="intel-card glass-panel">
-          <div className="intel-header">
-            <span className="intel-dot dot-cyan" />
-            <h4>EXECUTION FLOW RESOLVER</h4>
-          </div>
-          <div className="intel-metric">GRAPH STUDIO</div>
-          <p className="intel-desc">
-            Traces entry-point call chains, resolves ambiguous method candidates across files, and displays animated interactive dependency flows.
-          </p>
-          <div className="intel-tags">
-            <span className="intel-tag">Call Graphs</span>
-            <span className="intel-tag">Forward &amp; Reverse</span>
-            <span className="intel-tag">Dagre Layout</span>
-          </div>
-        </div>
-
-        <div className="intel-card glass-panel">
-          <div className="intel-header">
-            <span className="intel-dot dot-purple" />
-            <h4>EVIDENCE CITATION ENGINE</h4>
-          </div>
-          <div className="intel-metric">STRICT GROUNDING</div>
-          <p className="intel-desc">
-            Every AI statement is validated against extracted code blocks. Claims with unverifiable line citations are demoted into unverified notes.
-          </p>
-          <div className="intel-tags">
-            <span className="intel-tag">[file:line]</span>
-            <span className="intel-tag">Multi-LLM</span>
-            <span className="intel-tag">Zero Guessing</span>
-          </div>
-        </div>
-      </div>
-
-      {loading && (
-        <div className="loading-banner">
-          <span className="spinner-dot" />
-          <span>{loadingStep || "Analyzing codebase… this takes a few seconds"}</span>
-        </div>
-      )}
-
-      {error && <div className="error">{error}</div>}
 
       {repoList.length > 0 && (
         <div className="home-recent">
