@@ -3880,3 +3880,28 @@ pre {
 
 
 
+
+/* Explorer: compact header bars, so code starts higher on the page */
+.explorer-page .repo-stats > div:not(.architecture-panel):not(.code-search):not(.project-summary):not(.ask-codebase) { padding: 7px 16px; }
+.explorer-page .explorer-view-tab,
+.explorer-page .explorer-export-btn { padding-top: 6px; padding-bottom: 6px; }
+.explorer-page .architecture-toggle { padding: 6px 24px; }
+.explorer-page .code-search-bar { padding-top: 8px; padding-bottom: 8px; }
+.explorer-page .code-search input[type="search"],
+.explorer-page .code-search button { padding-top: 7px; padding-bottom: 7px; min-height: 0; }
+
+/* Entry points: file name first, folder underneath, never cut off sideways */
+.entry-list { display: flex; flex-direction: column; gap: 2px; }
+.entry-list button { display: flex; flex-direction: column; align-items: flex-start; width: 100%; padding: 5px 8px; background: none; border: 0; border-radius: 6px; color: inherit; text-align: left; cursor: pointer; font-family: var(--font-mono); }
+.entry-list button:hover, .entry-list button:focus-visible { background: var(--hover-wash); }
+.entry-name { font-size: 12px; color: var(--paper); }
+.entry-dir { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; color: var(--paper-faint); }
+.entry-list .entry-more { font-size: 11px; color: var(--signal-3); padding-top: 8px; }
+.explorer-page .entry-list button { text-transform: none; letter-spacing: normal; box-shadow: none; min-height: 0; }
+.explorer-page .entry-list span { text-transform: none; letter-spacing: normal; }
+.explorer-page .entry-list .entry-more { text-transform: none; }
+.explorer-page .repo-stats > .architecture-panel,
+.explorer-page .architecture-panel { margin: 0; padding-top: 0; padding-bottom: 0; }
+.explorer-page .architecture-toggle h3 { margin: 0; padding: 0; border: 0; line-height: 1.4; }
+.explorer-page .code-search { margin: 0; padding-top: 8px; padding-bottom: 8px; }
+.explorer-page .code-search-bar { margin: 0; padding-top: 0; padding-bottom: 0; }

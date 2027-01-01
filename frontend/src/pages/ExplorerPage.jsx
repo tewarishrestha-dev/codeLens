@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
 import { FileTree } from "../components/FileTree";
+import { EntryPointList } from "../components/EntryPointList";
 import {
   ArchitectureGraph,
   DependencyGraph,
@@ -832,17 +833,11 @@ ${Object.entries(result.architecture?.directories || {})
               )}
 
               <h4>Entry Points</h4>
-              <ul>
-                {(result.entry_points || []).map((file) => (
-                  <li
-                    key={file}
-                    onClick={() => openFile(`${result.tree.name}/${file}`)}
-                    style={{ cursor: "pointer" }}
-                  >
-                    {file}
-                  </li>
-                ))}
-              </ul>
+              <EntryPointList
+                key={result.repository_id}
+                files={result.entry_points || []}
+                onOpen={(file) => openFile(`${result.tree.name}/${file}`)}
+              />
 
               <h4>Dependencies</h4>
               {selectedFile && (
