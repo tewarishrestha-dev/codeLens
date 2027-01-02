@@ -34,7 +34,7 @@ services:
         fromService:
           type: web
           name: codelens-backend
-          property: url
+          envVarKey: RENDER_EXTERNAL_URL
     routes:
       - type: rewrite
         source: /*
