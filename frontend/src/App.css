@@ -3924,3 +3924,11 @@ pre {
 .home-zip label { cursor: pointer; }
 .home-zip input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .home-zip:focus-within { outline: 2px solid var(--focus-ring); }
+
+/* Primary buttons: --signal is white in the dark theme, so the label needs the ink colour */
+.button-primary,
+.button-primary:hover:not(:disabled),
+.button-primary:active:not(:disabled) { background: var(--signal); color: var(--ink); }
+/* Consistent corners, and room so the mascot never covers the last row */
+.app-content button, .app-content input[type="text"], .app-content input[type="password"], .app-content select { border-radius: 8px; }
+.app-content .page:not(.explorer-page) { padding-bottom: 120px; padding-right: 88px; }
