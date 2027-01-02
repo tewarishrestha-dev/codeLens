@@ -15,7 +15,7 @@ STOP_WORDS = {
     "such", "about", "explain", "explanation",
     "cite", "exact", "line", "lines", "purpose",
     "distinguish", "between", "mechanism",
-    "py", "s", "click",
+    "py", "s",
 }
 
 BODY_WEIGHT = 5

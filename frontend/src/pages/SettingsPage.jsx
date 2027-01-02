@@ -115,9 +115,9 @@ export function SettingsPage({ aiStatus }) {
                   onChange={(e) => setModel(e.target.value)}
                   placeholder={
                     provider === "gemini"
-                      ? "gemini-1.5-flash (default)"
+                      ? "gemini-3.8-flash (default)"
                       : provider === "groq"
-                      ? "llama-3.3-70b-versatile (default)"
+                      ? "openai/gpt-oss-120b (default)"
                       : "gpt-4o-mini (default)"
                   }
                   className="settings-input"
