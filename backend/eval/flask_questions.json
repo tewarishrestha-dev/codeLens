@@ -1,0 +1,26 @@
+{
+ "repo": "https://github.com/pallets/flask",
+ "ref": "3.1.0",
+ "questions": [
+  ["How is an incoming HTTP request processed from start to finish?", "src/flask/app.py", "wsgi_app"],
+  ["Where does the matched view function actually get called?", "src/flask/app.py", "dispatch_request"],
+  ["What turns the value returned by a view into a response object?", "src/flask/app.py", "make_response"],
+  ["How are unhandled errors turned into a 500 page?", "src/flask/app.py", "handle_exception"],
+  ["How is a URL built from an endpoint name?", "src/flask/app.py", "url_for"],
+  ["How can settings be loaded from environment variables with a prefix?", "src/flask/config.py", "from_prefixed_env"],
+  ["How is configuration read from a Python file?", "src/flask/config.py", "from_pyfile"],
+  ["Where is the session saved into a signed cookie?", "src/flask/sessions.py", "save_session"],
+  ["How is the secret key used to sign session data?", "src/flask/sessions.py", "get_signing_serializer"],
+  ["How does the command line tool find my application?", "src/flask/cli.py", "locate_app"],
+  ["How are .env files loaded?", "src/flask/cli.py", "load_dotenv"],
+  ["What starts the development server?", "src/flask/cli.py", "run_command"],
+  ["How are templates located across blueprints?", "src/flask/templating.py", "get_source"],
+  ["How can a large page be sent to the browser in pieces while rendering a template?", "src/flask/templating.py", "stream_template"],
+  ["How are one-time messages stored and shown on the next page?", "src/flask/helpers.py", "flash"],
+  ["How are files safely served from a folder to stop path traversal?", "src/flask/helpers.py", "send_from_directory"],
+  ["How does a new route get added to the URL map?", "src/flask/sansio/app.py", "add_url_rule"],
+  ["What happens when a blueprint is registered on the app?", "src/flask/sansio/blueprints.py", "register"],
+  ["How can a background thread keep access to the current request?", "src/flask/ctx.py", "copy_current_request_context"],
+  ["How do tests change session values before sending a request?", "src/flask/testing.py", "session_transaction"]
+ ]
+}
