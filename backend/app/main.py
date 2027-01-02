@@ -17,6 +17,7 @@ from backend.app.services.repository_store import data_dir
 from backend.app.services.repository_analyzer import analyze_repository
 from backend.app.services.call_analyzer import build_execution_flow
 from backend.app.services.code_search import search_code
+from backend.app.services.semantic_search import hybrid_search
 from backend.app.services.context_builder import (
     build_context,
     build_project_context
@@ -326,15 +327,7 @@ def get_context(
     if not query.strip():
         return {"context": []}
     
-    print("FILES ANALYZED:", len(repository["code_analysis"]))
-    print("RUN_COMMAND MATCHES:", [
-        (path, f["name"], f["line"])
-        for path, data in repository["code_analysis"].items()
-        for f in data.get("functions", [])
-        if "run_command" in f["name"].lower()
-    ])
-
-    search_results = search_code(
+    search_results = hybrid_search(
         repository["code_analysis"],
         query,
         repository["path"]
@@ -362,7 +355,7 @@ def ask_codebase(
     if not question.strip():
         return {"answer": ""}
 
-    search_results = search_code(
+    search_results = hybrid_search(
         repository["code_analysis"],
         question,
         repository["path"]

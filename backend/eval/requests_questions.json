@@ -1,0 +1,66 @@
+{
+ "repo": "https://github.com/psf/requests",
+ "ref": "v2.32.3",
+ "questions": [
+  [
+   "What happens to the password when a redirect goes to a different host?",
+   "src/requests/sessions.py",
+   "rebuild_auth"
+  ],
+  [
+   "How are cookies from a server response saved?",
+   "src/requests/cookies.py",
+   "extract_cookies_to_jar"
+  ],
+  [
+   "Where is the SSL certificate check set up?",
+   "src/requests/adapters.py",
+   "cert_verify"
+  ],
+  [
+   "How does a bad status code become a Python error?",
+   "src/requests/models.py",
+   "raise_for_status"
+  ],
+  [
+   "How is the text encoding of a downloaded page guessed?",
+   "src/requests/models.py",
+   "apparent_encoding"
+  ],
+  [
+   "How can a big download be read piece by piece?",
+   "src/requests/models.py",
+   "iter_content"
+  ],
+  [
+   "How is a multipart file upload body built?",
+   "src/requests/models.py",
+   "_encode_files"
+  ],
+  [
+   "Which settings decide that a proxy should be skipped for a host?",
+   "src/requests/utils.py",
+   "should_bypass_proxies"
+  ],
+  [
+   "How are login details read from the netrc file?",
+   "src/requests/utils.py",
+   "get_netrc_auth"
+  ],
+  [
+   "What answers a server that asks for digest authentication?",
+   "src/requests/auth.py",
+   "handle_401"
+  ],
+  [
+   "How are per-call options combined with the ones saved on the session?",
+   "src/requests/sessions.py",
+   "merge_setting"
+  ],
+  [
+   "Where are the request bytes actually sent over the network?",
+   "src/requests/adapters.py",
+   "send"
+  ]
+ ]
+}
